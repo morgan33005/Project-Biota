@@ -1,7 +1,7 @@
 using UnityEngine;
 using TMPro; // Use if your button text is TextMeshPro
 
-public class PauseButtonToggle : MonoBehaviour
+public class StartStopToggle : MonoBehaviour
 {
     private bool isPaused = false;
     public GameObject pauseMenuUI; // Optional: drag your pause panel here
