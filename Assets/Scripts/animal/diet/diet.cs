@@ -1,6 +1,5 @@
 using UnityEngine;
-
-public abstract class diet : ScriptableObject
+public abstract class Diet : ScriptableObject
 {
     public abstract void eat();
 }
