@@ -1,6 +1,6 @@
 public class species : behavior
 {
-    public string species;
+    public string speciesName;
     public double size;
     public double caloriesLoss;
     public double hydrationLoss;

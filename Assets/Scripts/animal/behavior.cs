@@ -9,4 +9,8 @@ public class behavior : diet
     public string shelter;
     public bool buildShelter; 
     public diet dietaryHabits;
+
+    public override void eat(){
+        
+    }
 }

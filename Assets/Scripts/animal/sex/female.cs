@@ -5,5 +5,5 @@ public class female : sex
     public double spermRention;
     public reproduction reproductionMethod;
 
-    public void giveBirth() => reproduction.giveBirth();
+    public void giveBirth() => reproductionMethod.giveBirth();
 }
