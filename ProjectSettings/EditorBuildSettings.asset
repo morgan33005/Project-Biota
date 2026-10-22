@@ -8,5 +8,20 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 8c9cfa26abfee488c85f1582747f6a02
+  - enabled: 1
+    path: Assets/Scenes/Main Menu.unity
+    guid: 99e7657c04d0cdc4e94385f411fe8879
+  - enabled: 1
+    path: Assets/Scenes/Pause Menu.unity
+    guid: 40eab1ad71b35fc429a8d36b75df4f45
+  - enabled: 1
+    path: Assets/Scenes/Simulation.unity
+    guid: 79b937cf1ad449d468bfeb3c8715f386
+  - enabled: 1
+    path: Assets/Scenes/Simulation Creation Screen.unity
+    guid: d097c02ec929cf94fb5a5cb3566facaf
+  - enabled: 1
+    path: Assets/Scenes/Simulation Select Screen.unity
+    guid: 4c7a9e8e7df6ec14f8731fd981671c5f
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
