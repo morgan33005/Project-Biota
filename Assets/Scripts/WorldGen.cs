@@ -1,11 +1,13 @@
 using UnityEngine;
 using System.IO;
 using System.Linq;
+using System.Collections.Generic;
 
 public class WorldGen : MonoBehaviour
 {
     public string ePath;
     public string gPath;
+    private int mapWidth;
     private readonly (int elevation, Color32 color)[] palette =
     {
         (19, new Color32(255, 212, 212, 255)),
@@ -31,49 +33,55 @@ public class WorldGen : MonoBehaviour
     };
     private int[] pixelElevations = new int[0];
     private char[] pixelTypes = new char[0];
-    private string world =  "GGGGGGGGGGGGGGGGGGGG" +
-                            "GGGGGGGGGGGGGGGGGGGG" +
-                            "GGGGGGGGWWGGGGGGGGGG" +
-                            "GGGGGGGWWWWGGGGGGGGG" +
-                            "GGGGGGWWWWWWGGGGGGGG" +
-                            "GGGGGWWWWWWWWGGGGGGG" +
-                            "GGGGGWWWWWWWWGGGGGGG" +
-                            "GGGGGGWWWWWWGGGGGGGG" +
-                            "GGGGGGGWWWWGGGGGGGGG" +
-                            "GGGGGGGGWWGGGGGGGGGG" +
-                            "GGGGGGGGGGGGGGGGGGGG" +
-                            "GGGGGGGGGGGGGGGGGGGG" +
-                            "GGGGGGGGGGGGGGGGGGGG" +
-                            "GGGGGGGGGGGGGGGGGGGG" +
-                            "GGGGGGGGGGGGGGGGGGGG" +
-                            "GGGGGGGGGGGGGGGGGGGG" +
-                            "GGGGGGGGGGGGGGGGGGGG" +
-                            "GGGGGGGGGGGGGGGGGGGG" +
-                            "GGGGGGGGGGGGGGGGGGGG" +
-                            "GGGGGGGGGGGGGGGGGGGG";
+
     public int worldWidth;
-    public GameObject groundPrefab;
+    public GameObject   groundE0Prefab, 
+                        groundE1Prefab, 
+                        groundE2Prefab, 
+                        groundE3Prefab, 
+                        groundE4Prefab, 
+                        groundE5Prefab, 
+                        groundE6Prefab, 
+                        groundE7Prefab, 
+                        groundE8Prefab, 
+                        groundE9Prefab, 
+                        groundE10Prefab, 
+                        groundE11Prefab, 
+                        groundE12Prefab, 
+                        groundE13Prefab, 
+                        groundE14Prefab, 
+                        groundE15Prefab, 
+                        groundE16Prefab, 
+                        groundE17Prefab, 
+                        groundE18Prefab, 
+                        groundE19Prefab;
     public GameObject waterPrefab;
     public Transform parentContainer;
     
     void Start()
     {
         getPixelElevations();
+        Debug.Log($"Pixel Elevations length {pixelElevations.Length}");
         getPixelClassifications();
+        Debug.Log($"Pixel Terrain length {pixelTypes.Length}");
+        pixelElevations = PixelateArray(pixelElevations, mapWidth, worldWidth);
+        pixelTypes = PixelateArray(pixelTypes, mapWidth, worldWidth);
         SpawnWorld();
     }
 
+    //loop through the pixels of the elevation map and call GetElevation on each
     public void getPixelElevations(){
         //Translate PNG to Pixel array
         byte[] eBytes = File.ReadAllBytes(ePath);
         Texture2D texture = new Texture2D(2,2);
         texture.LoadImage(eBytes);
         Color32[] ePixels = texture.GetPixels32();
+        pixelElevations = new int[ePixels.Length];
+        mapWidth = texture.width;
         
         //compare every elevation pixel with the known elevation colors to determine which is closest
         for(int i = 0; i < ePixels.Length; i++){
-            int elevation = GetElevation(ePixels[i]);
-            pixelElevations = pixelElevations.Append(elevation).ToArray();
+            pixelElevations[i] = GetElevation(ePixels[i]);
         }        
     }
 
@@ -101,15 +109,45 @@ public class WorldGen : MonoBehaviour
     }
 
     public void getPixelClassifications(){
+        // Load elevation image to get its dimensions
+        byte[] eBytes = File.ReadAllBytes(ePath);
+        Texture2D eTexture = new Texture2D(2, 2);
+        eTexture.LoadImage(eBytes);
+
+        // Load terrain image
         byte[] gBytes = File.ReadAllBytes(gPath);
-        Texture2D texture = new Texture2D(2,2);
-        texture.LoadImage(gBytes);
-        Color32[] gPixels = texture.GetPixels32();
+        Texture2D gTexture = new Texture2D(2, 2);
+        gTexture.LoadImage(gBytes);
+
+        // Resize terrain image to match elevation image
+        RenderTexture rt = RenderTexture.GetTemporary(eTexture.width, eTexture.height, 0, RenderTextureFormat.ARGB32);
+
+        Graphics.Blit(gTexture, rt);
+
+        RenderTexture previous = RenderTexture.active;
+        RenderTexture.active = rt;
+
+        Texture2D resizedTexture = new Texture2D(eTexture.width, eTexture.height, TextureFormat.RGBA32, false);
+
+        resizedTexture.ReadPixels(new Rect(0, 0, eTexture.width, eTexture.height),0,0);
+
+        resizedTexture.Apply();
+
+        RenderTexture.active = previous;
+        RenderTexture.ReleaseTemporary(rt);
+
+        // Extract resized pixels
+        Color32[] gPixels = resizedTexture.GetPixels32();
+        pixelTypes = new char[gPixels.Length];
 
         for(int i = 0; i < gPixels.Length; i++){
-           char terrain = GetTerrain(gPixels[i]);
-           pixelTypes = pixelTypes.Append(terrain).ToArray();
+            pixelTypes[i] = GetTerrain(gPixels[i]);
         }
+
+        // Cleanup
+        Destroy(eTexture);
+        Destroy(gTexture);
+        Destroy(resizedTexture);
     }
 
     public char GetTerrain(Color32 pixel){
@@ -133,18 +171,122 @@ public class WorldGen : MonoBehaviour
         return 'G';
     }
 
-    public void SpawnWorld(){
-        int worldHeight = world.Length/worldWidth;
+    public T[] PixelateArray<T>(T[] original, int sourceWidth, int targetWidth){
+        int blockSize = sourceWidth / targetWidth;
+        int targetHeight = original.Length / sourceWidth;
 
+        int pixelatedWidth = targetWidth;
+        int pixelatedHeight = targetHeight / blockSize;
+
+        T[] result = new T[pixelatedWidth * pixelatedHeight];
+
+            for (int y = 0; y < pixelatedHeight; y++){
+                for (int x = 0; x < pixelatedWidth; x++){
+                    Dictionary<T, int> frequency = new Dictionary<T, int>();
+
+                    // Examine every pixel in the square
+                    for (int by = 0; by < blockSize; by++){
+                        for (int bx = 0; bx < blockSize; bx++){
+                            int sourceX = x * blockSize + bx;
+                            int sourceY = y * blockSize + by;
+
+                            int index = sourceY * sourceWidth + sourceX;
+
+                            T value = original[index];
+
+                            if (!frequency.ContainsKey(value))
+                                frequency[value] = 0;
+
+                            frequency[value]++;
+                        }
+                    }
+
+                    // Find the most frequent value
+                    T mostCommon = frequency
+                        .OrderByDescending(pair => pair.Value)
+                        .First().Key;
+
+                    result[y * pixelatedWidth + x] = mostCommon;
+                }
+            }
+
+        return result;
+    }
+
+    public void SpawnWorld(){
+        int worldHeight = pixelElevations.Length/worldWidth;
+        Debug.Log($"world width: {worldWidth}");
+        Debug.Log($"world height: {worldHeight}");
         for(int i=0; i < worldHeight; i++){
             for(int j=0; j < worldWidth; j++){
-                Vector3 spawnPos = new Vector3(j, -i, 0);
+                Vector3 spawnPos = new Vector3(j, i, 0);
+                int elevation = pixelElevations[i * worldWidth +j];
+                char terrain = pixelTypes[i * worldWidth + j];
                 
-                char tile = world[i * worldWidth + j];
-                
-                if(tile == 'G'){
-                    Instantiate(groundPrefab, spawnPos, Quaternion.identity, parentContainer);
-                } else if(tile == 'W'){
+                if(terrain == 'G'){
+                    switch(elevation){
+                        case 0:
+                            Instantiate(groundE0Prefab, spawnPos, Quaternion.identity, parentContainer);
+                            break;
+                        case 1:
+                            Instantiate(groundE1Prefab, spawnPos, Quaternion.identity, parentContainer);
+                            break;
+                        case 2:
+                            Instantiate(groundE2Prefab, spawnPos, Quaternion.identity, parentContainer);
+                            break;
+                        case 3:
+                            Instantiate(groundE3Prefab, spawnPos, Quaternion.identity, parentContainer);
+                            break;
+                        case 4:
+                            Instantiate(groundE4Prefab, spawnPos, Quaternion.identity, parentContainer);
+                            break;
+                        case 5:
+                            Instantiate(groundE5Prefab, spawnPos, Quaternion.identity, parentContainer);
+                            break;
+                        case 6:
+                            Instantiate(groundE6Prefab, spawnPos, Quaternion.identity, parentContainer);
+                            break;
+                        case 7:
+                            Instantiate(groundE7Prefab, spawnPos, Quaternion.identity, parentContainer);
+                            break;
+                        case 8:
+                            Instantiate(groundE8Prefab, spawnPos, Quaternion.identity, parentContainer);
+                            break;
+                        case 9:
+                            Instantiate(groundE9Prefab, spawnPos, Quaternion.identity, parentContainer);
+                            break;
+                        case 10:
+                            Instantiate(groundE10Prefab, spawnPos, Quaternion.identity, parentContainer);
+                            break;
+                        case 11:
+                            Instantiate(groundE11Prefab, spawnPos, Quaternion.identity, parentContainer);
+                            break;
+                        case 12:
+                            Instantiate(groundE12Prefab, spawnPos, Quaternion.identity, parentContainer);
+                            break;
+                        case 13:
+                            Instantiate(groundE13Prefab, spawnPos, Quaternion.identity, parentContainer);
+                            break;
+                        case 14:
+                            Instantiate(groundE14Prefab, spawnPos, Quaternion.identity, parentContainer);
+                            break;
+                        case 15:
+                            Instantiate(groundE15Prefab, spawnPos, Quaternion.identity, parentContainer);
+                            break;
+                        case 16:
+                            Instantiate(groundE16Prefab, spawnPos, Quaternion.identity, parentContainer);
+                            break;
+                        case 17:
+                            Instantiate(groundE17Prefab, spawnPos, Quaternion.identity, parentContainer);
+                            break;
+                        case 18:
+                            Instantiate(groundE18Prefab, spawnPos, Quaternion.identity, parentContainer);
+                            break;
+                        case 19:
+                            Instantiate(groundE19Prefab, spawnPos, Quaternion.identity, parentContainer);
+                            break;
+                    }
+                } else if(terrain == 'W'){
                     Instantiate(waterPrefab, spawnPos, Quaternion.identity, parentContainer);
                 }
             }
