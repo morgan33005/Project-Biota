@@ -14,19 +14,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Species
   speciesName: 
   population: 0
-  size: 0
+  size: 10
   maxAge: 0
-  maxHealth: 0
+  maxHealth: 100
   maxEnergy: 0
   maxCalories: 0
   caloriesLoss: 0
   maxHydration: 0
   hydrationLoss: 0
   preferredTemperature: 0
-  perceptionRadius: 0
+  perceptionRadius: 5
+  damage: 10
   defaultMovement:
-    walking: 0
+    walking: 1
     swimming: 0
     flying: 0
-  behavior: {fileID: 0}
+  behavior: {fileID: 11400000, guid: 7492928e8633aa8419fa1f500bd2f468, type: 2}
   reproduction: {fileID: 0}
