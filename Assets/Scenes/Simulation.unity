@@ -570,8 +570,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 118083b933e38884cb4934f693df7e04, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  ePath: Assets/Screenshot 2026-10-27 220429.png
-  gPath: Assets/Screenshot 2026-10-27 220504.png
+  ePath: C:\Users\morga\OneDrive\Pictures\Screenshots\Ex2E.png
+  gPath: C:\Users\morga\OneDrive\Pictures\Screenshots\Ex2T.png
   worldWidth: 156
   groundE0Prefab: {fileID: 2802803934882424861, guid: 45253eac8d4e2f446abe4ae1748effd6, type: 3}
   groundE1Prefab: {fileID: 5985936569110764586, guid: 8eece4b80c7784847b068b207f168207, type: 3}
