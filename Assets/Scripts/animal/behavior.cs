@@ -10,5 +10,5 @@ public class Behavior : ScriptableObject
     public double territorialAggressionModfier{get; set;}   // a multiplier that determines a creatures aggression when in it's territory
     public bool buildShelter{get; set;}                     // a flag that determines whether a creature constructs a type of shelter.
     /*public Shelter shelter{get; set;}                     // a reference to the kind of shelter a creature will build/inhabit*/
-    public Diet diet{get; set;}                             // a reference to Diet functions and variables
+    public Diet diet;                             // a reference to Diet functions and variables
 }
