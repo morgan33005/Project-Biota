@@ -2,7 +2,7 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "Animal/Diet/Herbivore")]
 public class Herbivore : Diet
 {
-    public string food;
+    public string Food{get; set;}
     public override void eat()
     {
         

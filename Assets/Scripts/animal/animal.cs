@@ -2,22 +2,22 @@ using UnityEngine;
 public class Animal : MonoBehaviour
 {
 // PUBLIC VARIABLES
-    public int id;                              // unique identification number for an animal of a species
-    public Species species;                     // reference for calling on Species variables and functions
-    public BiologicalSex biologicalSex;         // a flag for determining the sex of a creature; 0 = female, 1 = male
-    public double currentAge;                   // current age of the animal
-    public double currentHealth;                // the current health of the animal
-    public double currentEnergy;                // the current energy of the animal
-    public double currentCalories;              // the current calories of the animal
-    public double currentHydration;             // the current hydration of the animal
-    public double currentTemperature;           // current tempature of the animal
-    public double[] currentActivityCycle;       // an array containing the percentage of a day a creature will commit to an activity
+    public int id{get; set;}                        // unique identification number for an animal of a species
+    public Species species{get; set;}               // reference for calling on Species variables and functions
+    public BiologicalSex biologicalSex{get; set;}   // reference for calling on BiologicalSex varaibles and functions
+    public double currentAge{get; set;}             // current age of the animal
+    public double currentHealth{get; set;}          // the current health of the animal
+    public double currentEnergy{get; set;}          // the current energy of the animal
+    public double currentCalories{get; set;}        // the current calories of the animal
+    public double currentHydration{get; set;}       // the current hydration of the animal
+    public double currentTemperature{get; set;}     // current tempature of the animal
+    public double[] currentActivityCycle{get; set;} // an array containing the percentage of a day a animal will commit to an activity
 // PUBLIC FUNCTIONS
-    public void attack()
+    public void attack() // This function takes in the ID of another animal and uses it to lower the currentHealth of that creature.
     {
         
     }
-    public void move()
+    public void move() // This function handles how the creature moves
     {
         
     }
