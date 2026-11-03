@@ -4,6 +4,7 @@ using UnityEngine;
 public class Animal : MonoBehaviour
 {
 // PUBLIC VARIABLES
+
     public int id;                              // unique identification number for an animal of a species
     public Species species;                     // reference for calling on Species variables and functions
     public BiologicalSex biologicalSex;         // a flag for determining the sex of a creature; 0 = female, 1 = male

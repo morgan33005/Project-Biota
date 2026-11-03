@@ -3,6 +3,7 @@ using UnityEngine;
 public class Species : ScriptableObject
 {
 // PUBLIC VARIABLES
+
     public string speciesName;              // the display name for a species in the simulation
     public int population;                  // the total members of species in the simulation
     public float size;                     // the overall size of a species in meters (m); either height or width
