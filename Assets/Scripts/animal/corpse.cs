@@ -11,13 +11,14 @@ public class Corpse : MonoBehaviour
     {
         decayTimer -= Time.deltaTime;
 
-        if(decayTimer <= 0) {rotting = true;}
+        if(decayTimer <= 0 && !rotting) {rotting = true; decayTimer = decayDelay;}
         if(decayTimer <= 0 && rotting) {Destroy(gameObject);}
         
     }
     void Start()
     {
         decayTimer = decayDelay;
+        calories = 1;
     }
     void Update()
     {
