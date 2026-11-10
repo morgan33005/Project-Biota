@@ -5,10 +5,13 @@ using System.Collections.Generic;
 
 public class WorldGen : MonoBehaviour
 {
-    public string ePath;
-    public string gPath;
-    private int mapWidth;
-    private readonly (int elevation, Color32 color)[] palette =
+    public string ePath; //path to elevation map
+    public string tPath; //path to terrain map
+    public double compressionRatio; //ratio for pixelation
+    private int mapWidth; //global width initializations
+    private int worldWidth;
+
+    private readonly (int elevation, Color32 color)[] palette = //palette for elevation map translation
     {
         (19, new Color32(255, 212, 212, 255)),
         (18, new Color32(255, 169, 169, 255)),
@@ -31,11 +34,10 @@ public class WorldGen : MonoBehaviour
         (1, new Color32( 64, 241, 255, 255)),
         (0, new Color32( 64, 208, 255, 255))
     };
-    private int[] pixelElevations = new int[0];
-    private char[] pixelTypes = new char[0];
+    private int[] pixelElevations = new int[0]; //global initializations for the arrays holding pixel data
+    private char[] pixelTerrains = new char[0];
 
-    public int worldWidth;
-    public GameObject   groundE0Prefab, 
+    public GameObject   groundE0Prefab,  //prefab references for world spawn
                         groundE1Prefab, 
                         groundE2Prefab, 
                         groundE3Prefab, 
@@ -54,18 +56,18 @@ public class WorldGen : MonoBehaviour
                         groundE16Prefab, 
                         groundE17Prefab, 
                         groundE18Prefab, 
-                        groundE19Prefab;
-    public GameObject waterPrefab;
-    public Transform parentContainer;
+                        groundE19Prefab,
+                        waterPrefab;
+    public Transform parentContainer; //reference for where world tiles are instantiated into
     
     void Start()
     {
         getPixelElevations();
         Debug.Log($"Pixel Elevations length {pixelElevations.Length}");
-        getPixelClassifications();
-        Debug.Log($"Pixel Terrain length {pixelTypes.Length}");
+        getPixelTerrains();
+        Debug.Log($"Pixel Terrain length {pixelTerrains.Length}");
         pixelElevations = PixelateArray(pixelElevations, mapWidth, worldWidth);
-        pixelTypes = PixelateArray(pixelTypes, mapWidth, worldWidth);
+        pixelTerrains = PixelateArray(pixelTerrains, mapWidth, worldWidth);
         SpawnWorld();
     }
 
@@ -77,7 +79,10 @@ public class WorldGen : MonoBehaviour
         texture.LoadImage(eBytes);
         Color32[] ePixels = texture.GetPixels32();
         pixelElevations = new int[ePixels.Length];
+
+        //Get the width of the map and figure out the compressed width from the ratio. This will be used during world spawn
         mapWidth = texture.width;
+        worldWidth = (int)(mapWidth * compressionRatio);
         
         //compare every elevation pixel with the known elevation colors to determine which is closest
         for(int i = 0; i < ePixels.Length; i++){
@@ -108,21 +113,21 @@ public class WorldGen : MonoBehaviour
         return closestElevation;
     }
 
-    public void getPixelClassifications(){
+    public void getPixelTerrains(){
         // Load elevation image to get its dimensions
         byte[] eBytes = File.ReadAllBytes(ePath);
         Texture2D eTexture = new Texture2D(2, 2);
         eTexture.LoadImage(eBytes);
 
         // Load terrain image
-        byte[] gBytes = File.ReadAllBytes(gPath);
-        Texture2D gTexture = new Texture2D(2, 2);
-        gTexture.LoadImage(gBytes);
+        byte[] tBytes = File.ReadAllBytes(tPath);
+        Texture2D tTexture = new Texture2D(2, 2);
+        tTexture.LoadImage(tBytes);
 
         // Resize terrain image to match elevation image
         RenderTexture rt = RenderTexture.GetTemporary(eTexture.width, eTexture.height, 0, RenderTextureFormat.ARGB32);
 
-        Graphics.Blit(gTexture, rt);
+        Graphics.Blit(tTexture, rt);
 
         RenderTexture previous = RenderTexture.active;
         RenderTexture.active = rt;
@@ -137,16 +142,16 @@ public class WorldGen : MonoBehaviour
         RenderTexture.ReleaseTemporary(rt);
 
         // Extract resized pixels
-        Color32[] gPixels = resizedTexture.GetPixels32();
-        pixelTypes = new char[gPixels.Length];
+        Color32[] tPixels = resizedTexture.GetPixels32();
+        pixelTerrains = new char[tPixels.Length];
 
-        for(int i = 0; i < gPixels.Length; i++){
-            pixelTypes[i] = GetTerrain(gPixels[i]);
+        for(int i = 0; i < tPixels.Length; i++){
+            pixelTerrains[i] = GetTerrain(tPixels[i]);
         }
 
         // Cleanup
         Destroy(eTexture);
-        Destroy(gTexture);
+        Destroy(tTexture);
         Destroy(resizedTexture);
     }
 
@@ -221,7 +226,7 @@ public class WorldGen : MonoBehaviour
             for(int j=0; j < worldWidth; j++){
                 Vector3 spawnPos = new Vector3(j, i, 0);
                 int elevation = pixelElevations[i * worldWidth +j];
-                char terrain = pixelTypes[i * worldWidth + j];
+                char terrain = pixelTerrains[i * worldWidth + j];
                 
                 if(terrain == 'G'){
                     switch(elevation){
