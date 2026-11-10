@@ -688,8 +688,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 118083b933e38884cb4934f693df7e04, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  worldWidth: 20
-  groundPrefab: {fileID: 1670467317375085321, guid: e4ce2a7ff66d9304c8a575327e2ea0d2, type: 3}
+  ePath: E:\Ex1E.png
+  tPath: E:\Ex1T.png
+  compressionRatio: 0.5
+  groundE0Prefab: {fileID: 2802803934882424861, guid: 45253eac8d4e2f446abe4ae1748effd6, type: 3}
+  groundE1Prefab: {fileID: 5985936569110764586, guid: 8eece4b80c7784847b068b207f168207, type: 3}
+  groundE2Prefab: {fileID: 6206420929054119946, guid: 47f4bda317550c544b94d8134eb2ac8f, type: 3}
+  groundE3Prefab: {fileID: 2629158462970129155, guid: df6b69eb58b0e124eb68da4f231ede16, type: 3}
+  groundE4Prefab: {fileID: 6116294601711115058, guid: 8ef028867d5a18e4ba6511761eb87b82, type: 3}
+  groundE5Prefab: {fileID: 3445672336562405211, guid: 604a411e9f27aec4ab8c16cde96b2f9f, type: 3}
+  groundE6Prefab: {fileID: 7382310960028177947, guid: 01525f0498f7c934c8833df517b12714, type: 3}
+  groundE7Prefab: {fileID: 6925879011750606020, guid: 15c0f229b80512c4881bb63b53a261ff, type: 3}
+  groundE8Prefab: {fileID: 3655956203610057019, guid: 9fea8d343d521884eab2d9d06c54d0fb, type: 3}
+  groundE9Prefab: {fileID: 8120961006029075487, guid: 406e660f98eff1f449c2968bf9321ab2, type: 3}
+  groundE10Prefab: {fileID: 3199252665318047308, guid: 22ab304b0e5a22e449590959642cd45a, type: 3}
+  groundE11Prefab: {fileID: 3597791683480340154, guid: fe70a8678e3cfd74f84e5ac3ff05da2c, type: 3}
+  groundE12Prefab: {fileID: 6971028329995354012, guid: 802a848ff188e5a4580c00c7b242f759, type: 3}
+  groundE13Prefab: {fileID: 3000242295556185154, guid: 0ec8ed0a1044c564fa8a26f0acc69cda, type: 3}
+  groundE14Prefab: {fileID: 2013035528144855575, guid: a450c3398a92d5844b14234f757544bb, type: 3}
+  groundE15Prefab: {fileID: 7424688521460465736, guid: 3a3b5578d86656f4e8651e5b73724ed8, type: 3}
+  groundE16Prefab: {fileID: 2096545339018704338, guid: 64b8b56e48937f442b598ff9786d298d, type: 3}
+  groundE17Prefab: {fileID: 3977523970588843122, guid: c84887290fbed2b4283afd9fab93b184, type: 3}
+  groundE18Prefab: {fileID: 5759527319862938725, guid: e4cc693bf7fda8c459ee3bce01e9f34b, type: 3}
+  groundE19Prefab: {fileID: 4119400454216440210, guid: d033e22f6d6d5dd4c9945629dfd56088, type: 3}
   waterPrefab: {fileID: 7959312512760166042, guid: d7b02bcbba5335c49adad23758fa3557, type: 3}
   parentContainer: {fileID: 490892153}
 --- !u!1 &519420028
@@ -842,10 +863,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b0d41667133be0248988715e0ec260a9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  moveSpeed: 10
-  zoomSpeed: 50
+  moveSpeed: 50
+  zoomSpeed: 75
   minZoom: 2
-  maxZoom: 20
+  maxZoom: 200
   zoomSmoothTime: 0.1
 --- !u!1 &619394800
 GameObject:
