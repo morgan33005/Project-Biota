@@ -8,19 +8,24 @@ public class SimManager : MonoBehaviour
     private void Start(){
     }
 
-    public void StartStop()
+    public void Stop(){
+        isStoped = true;
+        Time.timeScale = 0f; // Freeze game time
+    }
+    public void SetTime1(){
+        isStoped = false;
+        Time.timeScale = 1f; // Set time speed to 1
+    }
+    public void SetTime2()
     {
-        isStoped = !isStoped;
-
-        if (isStoped)
-        {
-            Time.timeScale = 0f; // Freeze game time
-        }
-        else
-        {
-            Time.timeScale = 1f; // Resume normal game time
-        }
+        isStoped = false;
+        Time.timeScale = 2f; // Set time speed to 2
+    }
+    public void SetTime4()
+    {
+        isStoped = false;
+        Time.timeScale = 4f; // Set time speed to 4
     }
 
-    
+
 }
