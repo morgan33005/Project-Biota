@@ -18,7 +18,7 @@ public class Animal : MonoBehaviour
     public Vector2 currentPosition;             // current position of the animal
     public Vector2 targetPosition;               // current position that the animal is targeting
     public Animal currentTarget = null;
-    float decisionTimer;
+    public float decisionTimer;
     
 // PUBLIC FUNCTIONS
     Rigidbody2D rb;
