@@ -642,9 +642,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 118083b933e38884cb4934f693df7e04, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  ePath: C:\Users\morga\OneDrive\Pictures\Screenshots\Ex1E.png
-  tPath: C:\Users\morga\OneDrive\Pictures\Screenshots\Ex1T.png
-  compressionRatio: 0.4
   groundE0Prefab: {fileID: 2802803934882424861, guid: 45253eac8d4e2f446abe4ae1748effd6, type: 3}
   groundE1Prefab: {fileID: 5985936569110764586, guid: 8eece4b80c7784847b068b207f168207, type: 3}
   groundE2Prefab: {fileID: 6206420929054119946, guid: 47f4bda317550c544b94d8134eb2ac8f, type: 3}
@@ -1594,6 +1591,7 @@ GameObject:
   - component: {fileID: 778060122}
   - component: {fileID: 778060125}
   - component: {fileID: 778060124}
+  - component: {fileID: 778060126}
   - component: {fileID: 778060123}
   m_Layer: 5
   m_Name: Save Button
@@ -1665,7 +1663,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 778060124}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 778060126}
+        m_TargetAssemblyTypeName: SaveSimulation, Assembly-CSharp
+        m_MethodName: save
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &778060124
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1704,6 +1714,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 778060121}
   m_CullTransparentMesh: 1
+--- !u!114 &778060126
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 778060121}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed4c4ac669c20ff4b9a55a872005d4d4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  world: {fileID: 490892153}
 --- !u!1 &834906100
 GameObject:
   m_ObjectHideFlags: 0
