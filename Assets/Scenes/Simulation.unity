@@ -1723,10 +1723,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 778060121}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ed4c4ac669c20ff4b9a55a872005d4d4, type: 3}
+  m_Script: {fileID: 11500000, guid: 5246d18dc59a17d45a0cafe818b020af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
   world: {fileID: 490892153}
+  simManager: {fileID: 1115662949}
 --- !u!1 &834906100
 GameObject:
   m_ObjectHideFlags: 0
@@ -2194,6 +2195,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: af884fc894998a74f8c7ca325f873ab2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  simName: 
 --- !u!4 &1115662949
 Transform:
   m_ObjectHideFlags: 0

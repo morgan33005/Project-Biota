@@ -4,8 +4,7 @@ using UnityEngine.SceneManagement;
 public class ButtonLogics : MonoBehaviour
 {
     public string Dst = "";
-    public void MoveScene(){
-        
+    public void MoveScene(){        
         SceneManager.LoadScene(Dst);
     }
     public void quit(){

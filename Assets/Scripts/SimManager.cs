@@ -1,9 +1,12 @@
 using UnityEngine;
-using TMPro; // Use if your button text is TextMeshPro
+using TMPro; 
 
 public class SimManager : MonoBehaviour
 {
-    private void Start(){
+    public string simName;
+    
+    void Start(){
+        simName = WorldData.simName;
     }
 
     public void Stop(){
@@ -20,6 +23,4 @@ public class SimManager : MonoBehaviour
     {
         Time.timeScale = 4f; // Set time speed to 4
     }
-
-
 }
