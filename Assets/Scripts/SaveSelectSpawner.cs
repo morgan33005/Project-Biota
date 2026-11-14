@@ -1,51 +1,53 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using System.IO;
+using System.Linq;
 
 public class SaveSelectSpawner : MonoBehaviour
 {
     public GameObject buttonPrefab;
     public Transform buttonParent;
-    public int numberOfButtons = 5;
+    private string[] saveFiles = new string[0];
 
     void Start()
     {
+        WorldData.Reset();
+        saveFiles = Directory.GetFiles(Application.persistentDataPath, "*.json");
         SpawnButtons();
     }
 
     void SpawnButtons(){
-        for(int i = 0; i < numberOfButtons; i++){
-            makeButton($"Sim {i + 1}");
+        foreach (string file in saveFiles)
+        {
+            string saveName = Path.GetFileNameWithoutExtension(file);
+            makeButton($"{saveName}", "Simulation");
         }
-        makeButton("+ Create New");
+        makeButton("+ Create New", "Simulation Creation Screen");
     }
 
-    void makeButton(string varText){
+    void makeButton(string fileName, string Destination){
         GameObject newButton = Instantiate(buttonPrefab, buttonParent);
 
         // 2. Set the text component (if using legacy UI.Text or TextMeshPro)
         TMP_Text buttonText = newButton.GetComponentInChildren<TMP_Text>();
         if (buttonText != null)
         {
-            buttonText.text = varText;
+            buttonText.text = fileName;
         }
 
         // Attach ButtonLogics if it isn't already attached
-        ButtonLogics logic = newButton.GetComponent<ButtonLogics>();
-
+        SaveSelectLogic logic = newButton.GetComponent<SaveSelectLogic>();
         if (logic == null)
         {
-            logic = newButton.AddComponent<ButtonLogics>();
+            logic = newButton.AddComponent<SaveSelectLogic>();
         }
 
         // Set the destination scene
-        if (varText == "+ Create New")
-        {
-            logic.Dst = "Simulation Creation Screen";
-        }
-        else
-        {
-            logic.Dst = "Simulation";
+        logic.Dst = Destination;
+        
+        if(Destination != "Simulation Creation Screen"){
+            logic.saveName = fileName;
         }
 
         // Connect the button's click event
@@ -53,7 +55,7 @@ public class SaveSelectSpawner : MonoBehaviour
 
         if (button != null)
         {
-            button.onClick.AddListener(logic.MoveScene);
+            button.onClick.AddListener(logic.ReadSaveFile);
         }
     }
 

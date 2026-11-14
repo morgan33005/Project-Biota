@@ -3,18 +3,34 @@ using UnityEngine.SceneManagement;
 using System.IO;
 using System.Linq;
 using System.Collections.Generic;
+using TMPro;
 
 public static class WorldData{
+        public static string simName = "Default";
         public static int[] pixelElevations = new int[0];
         public static char[] pixelTerrains = new char[0];
         public static int worldWidth = 0;
+
+        public static void Reset(){
+            simName = "Default";
+            pixelElevations = new int[0];
+            pixelTerrains = new char[0];
+            worldWidth = 0;
+        }
 }
 
 public class SimCreator : MonoBehaviour
 {
-    public string ePath; //path to elevation map
-    public string tPath; //path to terrain map
-    public double compressionRatio; //ratio for pixelation
+    [Header("Input Fields")]
+    public TMP_InputField simNameInput;
+    public TMP_InputField ePathInput;
+    public TMP_InputField tPathInput;
+    public TMP_InputField compressionRatioInput;
+
+    private string simName; //name of the simulation
+    private string ePath; //path to elevation map
+    private string tPath; //path to terrain map
+    private double compressionRatio; //ratio for pixelation
     private int mapWidth; //global width initializations
     private int worldWidth;
 
@@ -47,6 +63,16 @@ public class SimCreator : MonoBehaviour
     
 
     public void sendData(){
+        //Grab the data from the input fields and put them in the variables that get used
+        simName = simNameInput.text;
+        ePath = ePathInput.text.Trim('"');
+        tPath = tPathInput.text.Trim('"');
+        if (!double.TryParse(compressionRatioInput.text, out compressionRatio)){
+            Debug.LogError("Invalid compression ratio!");
+            return;
+        }
+        
+        //Run The Image analysis
         getPixelElevations();
         Debug.Log($"Pixel Elevations length {pixelElevations.Length}");
         getPixelTerrains();
@@ -54,6 +80,8 @@ public class SimCreator : MonoBehaviour
         pixelElevations = PixelateArray(pixelElevations, mapWidth, worldWidth);
         pixelTerrains = PixelateArray(pixelTerrains, mapWidth, worldWidth);
 
+        //put the data from the map translator into a static structure to transfer between scenes
+        WorldData.simName = simName;
         WorldData.pixelElevations = pixelElevations;
         WorldData.pixelTerrains = pixelTerrains;
         WorldData.worldWidth = worldWidth;
