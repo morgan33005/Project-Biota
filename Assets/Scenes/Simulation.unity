@@ -1273,7 +1273,6 @@ GameObject:
   m_Component:
   - component: {fileID: 670854284}
   - component: {fileID: 670854283}
-  - component: {fileID: 670854285}
   - component: {fileID: 670854287}
   - component: {fileID: 670854286}
   m_Layer: 0
@@ -1358,32 +1357,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &670854285
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 670854282}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9f07ced775d38684ea08b1271ebc624b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Animal
-  id: 0
-  species: {fileID: 11400000, guid: b83ab3fb72d87f341bc5b04dc21dc314, type: 2}
-  biologicalSex: {fileID: 11400000, guid: 7bfa07cc8b806794eaa56e4a4726bbae, type: 2}
-  currentAge: 0
-  currentHealth: 0
-  currentEnergy: 0
-  currentCalories: 0
-  currentHydration: 0
-  currentTemperature: 0
-  currentActivityCycle: []
-  currentPosition: {x: 0, y: 0}
-  targetPosition: {x: 0, y: 0}
-  currentTarget: {fileID: 0}
-  decisionTimer: 0
 --- !u!58 &670854286
 CircleCollider2D:
   m_ObjectHideFlags: 0
