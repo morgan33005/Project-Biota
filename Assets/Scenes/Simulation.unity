@@ -152,8 +152,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Animal
   id: 0
-  species: {fileID: 11400000, guid: b1595cd2adf569a4bb8a94e638762498, type: 2}
-  biologicalSex: {fileID: 0}
+  animalSpecies: {fileID: 11400000, guid: cda9cd81ad87bdc49b042cd160c6c101, type: 2}
   currentAge: 0
   currentHealth: 0
   currentEnergy: 0
@@ -161,10 +160,10 @@ MonoBehaviour:
   currentHydration: 0
   currentTemperature: 0
   currentActivityCycle: []
+  decisionTimer: 0
   currentPosition: {x: 0, y: 0}
   targetPosition: {x: 0, y: 0}
   currentTarget: {fileID: 0}
-  decisionTimer: 0
 --- !u!212 &223855376
 SpriteRenderer:
   serializedVersion: 3
@@ -234,7 +233,7 @@ Transform:
   m_GameObject: {fileID: 223855374}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 5, y: -5, z: 0}
+  m_LocalPosition: {x: 3.05, y: -3, z: 0}
   m_LocalScale: {x: 0.25, y: 0.25, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1275,6 +1274,7 @@ GameObject:
   - component: {fileID: 670854283}
   - component: {fileID: 670854287}
   - component: {fileID: 670854286}
+  - component: {fileID: 670854288}
   m_Layer: 0
   m_Name: Rhino
   m_TagString: Untagged
@@ -1420,6 +1420,31 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
+--- !u!114 &670854288
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 670854282}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f07ced775d38684ea08b1271ebc624b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Animal
+  id: 0
+  animalSpecies: {fileID: 11400000, guid: f7243dca08a9b1349a781b4f10042bf6, type: 2}
+  currentAge: 0
+  currentHealth: 0
+  currentEnergy: 0
+  currentCalories: 0
+  currentHydration: 0
+  currentTemperature: 0
+  currentActivityCycle: []
+  decisionTimer: 0
+  currentPosition: {x: 0, y: 0}
+  targetPosition: {x: 0, y: 0}
+  currentTarget: {fileID: 0}
 --- !u!1 &693775130
 GameObject:
   m_ObjectHideFlags: 0

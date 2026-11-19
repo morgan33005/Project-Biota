@@ -7,6 +7,11 @@ public class Corpse : MonoBehaviour
     public float decayTimer;
     public float calories;
 
+
+public static readonly List<Corpse> All = new List<Corpse>();
+void OnEnable()  { All.Add(this); }
+void OnDisable() { All.Remove(this); }
+
     public void Decay()
     {
         decayTimer -= Time.deltaTime;
@@ -18,7 +23,6 @@ public class Corpse : MonoBehaviour
     void Start()
     {
         decayTimer = decayDelay;
-        calories = 1;
     }
     void Update()
     {

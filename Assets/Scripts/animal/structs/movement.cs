@@ -1,3 +1,4 @@
+public enum Gait {walk, run, sprint}
 [System.Serializable]
 public struct Movement
 {
