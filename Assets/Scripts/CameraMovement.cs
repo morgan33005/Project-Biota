@@ -56,7 +56,7 @@ public class CameraMovement : MonoBehaviour
         direction.Normalize();
 
         // Move the camera
-        transform.position += direction * moveSpeed * Time.deltaTime;
+        transform.position += direction * moveSpeed * Time.unscaledDeltaTime;
     }
 
     private void HandleZoom(){
@@ -76,6 +76,6 @@ public class CameraMovement : MonoBehaviour
         }
 
         // Smoothly interpolate to the target zoom value
-        cam.orthographicSize = Mathf.SmoothDamp(cam.orthographicSize, targetZoom, ref zoomVelocity, zoomSmoothTime);
+        cam.orthographicSize = Mathf.SmoothDamp(cam.orthographicSize, targetZoom, ref zoomVelocity, zoomSmoothTime, Mathf.Infinity, Time.unscaledDeltaTime);
     }
 }
