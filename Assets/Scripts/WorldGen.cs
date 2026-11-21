@@ -5,28 +5,33 @@ using System.Collections.Generic;
 
 public class WorldGen : MonoBehaviour
 {
-    public GameObject   groundE0Prefab,  //prefab references for world spawn
-                        groundE1Prefab, 
-                        groundE2Prefab, 
-                        groundE3Prefab, 
-                        groundE4Prefab, 
-                        groundE5Prefab, 
-                        groundE6Prefab, 
-                        groundE7Prefab, 
-                        groundE8Prefab, 
-                        groundE9Prefab, 
-                        groundE10Prefab, 
-                        groundE11Prefab, 
-                        groundE12Prefab, 
-                        groundE13Prefab, 
-                        groundE14Prefab, 
-                        groundE15Prefab, 
-                        groundE16Prefab, 
-                        groundE17Prefab, 
-                        groundE18Prefab, 
-                        groundE19Prefab,
+    public GameObject   groundPrefab,  //prefab references for world spawn
                         waterPrefab;
     public Transform parentContainer; //reference for where world tiles are instantiated into
+
+    private readonly (int elevation, Color32 color)[] groundPalette =
+    {
+        (0,  new Color32(229, 224, 208, 255)),
+        (1,  new Color32(185, 181, 167, 255)),
+        (2,  new Color32(203, 190, 170, 255)),
+        (3,  new Color32(220, 203, 170, 255)),
+        (4,  new Color32(233, 217, 181, 255)),
+        (5,  new Color32(241, 221, 169, 255)),
+        (6,  new Color32(238, 212, 150, 255)),
+        (7,  new Color32(233, 203, 128, 255)),
+        (8,  new Color32(228, 193, 110, 255)),
+        (9,  new Color32(221, 180, 94, 255)),
+        (10, new Color32(212, 166, 83, 255)),
+        (11, new Color32(204, 153, 77, 255)),
+        (12, new Color32(194, 139, 72, 255)),
+        (13, new Color32(183, 126, 67, 255)),
+        (14, new Color32(170, 112, 64, 255)),
+        (15, new Color32(155, 99, 58, 255)),
+        (16, new Color32(137, 86, 55, 255)),
+        (17, new Color32(117, 74, 48, 255)),
+        (18, new Color32(96, 64, 45, 255)),
+        (19, new Color32(73, 53, 42, 255))
+    };
 
     private int[] pixelElevations = new int[0]; //global initializations for the arrays holding pixel data
     private char[] pixelTerrains = new char[0];
@@ -48,73 +53,16 @@ public class WorldGen : MonoBehaviour
         Debug.Log($"world height: {worldHeight}");
         for(int i=0; i < worldHeight; i++){
             for(int j=0; j < worldWidth; j++){
-                int elevation = pixelElevations[i * worldWidth +j];
+                int elevation = pixelElevations[i * worldWidth + j];
                 Vector3 spawnPos = new Vector3(j, i, elevation);
                 char terrain = pixelTerrains[i * worldWidth + j];
                 
                 if(terrain == 'G'){
-                    switch(elevation){
-                        case 0:
-                            Instantiate(groundE0Prefab, spawnPos, Quaternion.identity, parentContainer);
-                            break;
-                        case 1:
-                            Instantiate(groundE1Prefab, spawnPos, Quaternion.identity, parentContainer);
-                            break;
-                        case 2:
-                            Instantiate(groundE2Prefab, spawnPos, Quaternion.identity, parentContainer);
-                            break;
-                        case 3:
-                            Instantiate(groundE3Prefab, spawnPos, Quaternion.identity, parentContainer);
-                            break;
-                        case 4:
-                            Instantiate(groundE4Prefab, spawnPos, Quaternion.identity, parentContainer);
-                            break;
-                        case 5:
-                            Instantiate(groundE5Prefab, spawnPos, Quaternion.identity, parentContainer);
-                            break;
-                        case 6:
-                            Instantiate(groundE6Prefab, spawnPos, Quaternion.identity, parentContainer);
-                            break;
-                        case 7:
-                            Instantiate(groundE7Prefab, spawnPos, Quaternion.identity, parentContainer);
-                            break;
-                        case 8:
-                            Instantiate(groundE8Prefab, spawnPos, Quaternion.identity, parentContainer);
-                            break;
-                        case 9:
-                            Instantiate(groundE9Prefab, spawnPos, Quaternion.identity, parentContainer);
-                            break;
-                        case 10:
-                            Instantiate(groundE10Prefab, spawnPos, Quaternion.identity, parentContainer);
-                            break;
-                        case 11:
-                            Instantiate(groundE11Prefab, spawnPos, Quaternion.identity, parentContainer);
-                            break;
-                        case 12:
-                            Instantiate(groundE12Prefab, spawnPos, Quaternion.identity, parentContainer);
-                            break;
-                        case 13:
-                            Instantiate(groundE13Prefab, spawnPos, Quaternion.identity, parentContainer);
-                            break;
-                        case 14:
-                            Instantiate(groundE14Prefab, spawnPos, Quaternion.identity, parentContainer);
-                            break;
-                        case 15:
-                            Instantiate(groundE15Prefab, spawnPos, Quaternion.identity, parentContainer);
-                            break;
-                        case 16:
-                            Instantiate(groundE16Prefab, spawnPos, Quaternion.identity, parentContainer);
-                            break;
-                        case 17:
-                            Instantiate(groundE17Prefab, spawnPos, Quaternion.identity, parentContainer);
-                            break;
-                        case 18:
-                            Instantiate(groundE18Prefab, spawnPos, Quaternion.identity, parentContainer);
-                            break;
-                        case 19:
-                            Instantiate(groundE19Prefab, spawnPos, Quaternion.identity, parentContainer);
-                            break;
-                    }
+                    GameObject pixel = Instantiate(groundPrefab, spawnPos, Quaternion.identity, parentContainer);
+                    //set spawned pixels color
+                    Renderer rend = pixel.GetComponent<Renderer>();
+                    Color32 color = groundPalette[elevation].color;
+                    rend.material.color = color;
                 } else if(terrain == 'W'){
                     Instantiate(waterPrefab, spawnPos, Quaternion.identity, parentContainer);
                 }
