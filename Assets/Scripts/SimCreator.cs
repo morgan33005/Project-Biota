@@ -73,20 +73,26 @@ public class SimCreator : MonoBehaviour
         }
         
         //Run The Image analysis
-        getPixelElevations();
-        Debug.Log($"Pixel Elevations length {pixelElevations.Length}");
-        getPixelTerrains();
-        Debug.Log($"Pixel Terrain length {pixelTerrains.Length}");
-        pixelElevations = PixelateArray(pixelElevations, mapWidth, worldWidth);
-        pixelTerrains = PixelateArray(pixelTerrains, mapWidth, worldWidth);
+        try{
+            getPixelElevations();
+            Debug.Log($"Pixel Elevations length {pixelElevations.Length}");
+            getPixelTerrains();
+            Debug.Log($"Pixel Terrain length {pixelTerrains.Length}");
+            pixelElevations = PixelateArray(pixelElevations, mapWidth, worldWidth);
+            pixelTerrains = PixelateArray(pixelTerrains, mapWidth, worldWidth);
 
-        //put the data from the map translator into a static structure to transfer between scenes
-        WorldData.simName = simName;
-        WorldData.pixelElevations = pixelElevations;
-        WorldData.pixelTerrains = pixelTerrains;
-        WorldData.worldWidth = worldWidth;
-        
-        SceneManager.LoadScene("Simulation");
+            //put the data from the map translator into a static structure to transfer between scenes
+            WorldData.simName = simName;
+            WorldData.pixelElevations = pixelElevations;
+            WorldData.pixelTerrains = pixelTerrains;
+            WorldData.worldWidth = worldWidth;
+            
+            SceneManager.LoadScene("Simulation");
+        }
+        catch(System.Exception e){
+            Debug.LogError($"Failed to generate simulation: {e.Message}");
+            return;
+        }
     }
 
     //loop through the pixels of the elevation map and call GetElevation on each
