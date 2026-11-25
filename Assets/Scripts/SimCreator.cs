@@ -2,8 +2,10 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using System.IO;
 using System.Linq;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
+using UnityEngine.UI;
 
 public static class WorldData{
         public static string simName = "Default";
@@ -25,7 +27,10 @@ public class SimCreator : MonoBehaviour
     public TMP_InputField simNameInput;
     public TMP_InputField ePathInput;
     public TMP_InputField tPathInput;
-    public TMP_InputField compressionRatioInput;
+    public Slider compressionRatioInput;
+    
+    [Header("Warning Popup")]
+    public GameObject mapWarningPopup;
 
     private string simName; //name of the simulation
     private string ePath; //path to elevation map
@@ -59,20 +64,40 @@ public class SimCreator : MonoBehaviour
     };
     private int[] pixelElevations = new int[0]; //global initializations for the arrays holding pixel data
     private char[] pixelTerrains = new char[0];
-    
-    
+    private int popupChoice = 0;
 
     public void sendData(){
+        StartCoroutine(sendDataRoutine());
+    }
+    private IEnumerator sendDataRoutine(){
         //Grab the data from the input fields and put them in the variables that get used
         simName = simNameInput.text;
         ePath = ePathInput.text.Trim('"');
         tPath = tPathInput.text.Trim('"');
-        if (!double.TryParse(compressionRatioInput.text, out compressionRatio)){
-            Debug.LogError("Invalid compression ratio!");
-            return;
-        }
-        
+        compressionRatio = compressionRatioInput.value;
+        bool similarMaps;
+
         //Run The Image analysis
+        try{
+            similarMaps = checkMapSizes();
+            Debug.Log($"Maps Are Similar? {similarMaps}");
+        }
+        catch(System.Exception e){
+            Debug.LogError($"Failed to generate simulation: {e.Message}");
+            yield break;
+        }
+        if (!similarMaps){
+            popupChoice = 0;
+            mapWarningPopup.SetActive(true);
+            yield return new WaitUntil(() => popupChoice != 0);
+            mapWarningPopup.SetActive(false);
+
+        // Cancel simulation generation
+            if (popupChoice == 2){
+            Debug.Log("Simulation generation cancelled.");
+            yield break;
+            }
+        }
         try{
             getPixelElevations();
             Debug.Log($"Pixel Elevations length {pixelElevations.Length}");
@@ -91,8 +116,30 @@ public class SimCreator : MonoBehaviour
         }
         catch(System.Exception e){
             Debug.LogError($"Failed to generate simulation: {e.Message}");
-            return;
+            yield break;
         }
+    }
+
+    public bool checkMapSizes(){
+        byte[] eBytes = File.ReadAllBytes(ePath);
+        Texture2D eTexture = new Texture2D(2,2);
+        eTexture.LoadImage(eBytes);
+        byte[] tBytes = File.ReadAllBytes(tPath);
+        Texture2D tTexture = new Texture2D(2,2);
+        tTexture.LoadImage(tBytes);
+        
+        float eWHRatio = (float)eTexture.width/eTexture.height;
+        Debug.Log($"eWHRatio {eWHRatio}");
+        float tWHRatio = (float)tTexture.width/tTexture.height;
+        Debug.Log($"tWHRatio {tWHRatio}");
+
+        Destroy(eTexture);
+        Destroy(tTexture);
+
+        if (Mathf.Abs(eWHRatio - tWHRatio) / tWHRatio * 100 < 5){
+            return true;
+        }
+        return false;
     }
 
     //loop through the pixels of the elevation map and call GetElevation on each
@@ -102,6 +149,7 @@ public class SimCreator : MonoBehaviour
         Texture2D texture = new Texture2D(2,2);
         texture.LoadImage(eBytes);
         Color32[] ePixels = texture.GetPixels32();
+        Destroy(texture); //destroy the texture after retrieving the necesary data
         pixelElevations = new int[ePixels.Length];
 
         //Get the width of the map and figure out the compressed width from the ratio. This will be used during world spawn
@@ -240,5 +288,13 @@ public class SimCreator : MonoBehaviour
             }
 
         return result;
+    }
+    
+    public void ConfirmMapMismatch(){
+        popupChoice = 1;
+    }
+
+    public void CancelMapMismatch(){
+        popupChoice = 2;
     }
 }
