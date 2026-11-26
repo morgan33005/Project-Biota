@@ -3,11 +3,12 @@ using System.IO;
 using System.Linq;
 using System.Collections.Generic;
 
-public class WorldGen : MonoBehaviour
-{
+public class WorldGen : MonoBehaviour{
     public GameObject   groundPrefab,  //prefab references for world spawn
                         waterPrefab;
     public Transform parentContainer; //reference for where world tiles are instantiated into
+
+    public EnvironmentBlock rootBlock;
 
     private readonly (int elevation, Color32 color)[] groundPalette =
     {
@@ -45,6 +46,15 @@ public class WorldGen : MonoBehaviour
         worldWidth = WorldData.worldWidth;
         
         SpawnWorld();
+
+        rootBlock = new EnvironmentBlock();
+        rootBlock.layer = 0;
+        rootBlock.width = worldWidth;
+        rootBlock.height = pixelElevations.Length/worldWidth;
+        rootBlock.x = 0;
+        rootBlock.y = 0;
+        rootBlock.worldVariables = new WorldVariables();
+        SubdivideRegion(rootBlock, 5);
     } 
 
     public void SpawnWorld(){
@@ -66,6 +76,29 @@ public class WorldGen : MonoBehaviour
                 } else if(terrain == 'W'){
                     Instantiate(waterPrefab, spawnPos, Quaternion.identity, parentContainer);
                 }
+            }
+        }
+    }
+
+    private void SubdivideRegion(EnvironmentBlock parent, int divisions){
+        double childWidth = parent.width / divisions;
+        double childHeight = parent.height / divisions;
+
+        for (int x = 0; x < divisions; x++)
+        {
+            for (int y = 0; y < divisions; y++)
+            {
+                EnvironmentBlock child = new EnvironmentBlock();
+
+                child.layer = parent.layer + 1;
+
+                child.x = parent.x + (x * childWidth);
+                child.y = parent.y + (y * childHeight);
+
+                child.width = childWidth;
+                child.height = childHeight;
+
+                parent.children.Add(child);
             }
         }
     }
