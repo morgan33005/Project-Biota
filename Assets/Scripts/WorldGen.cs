@@ -1,21 +1,21 @@
 using UnityEngine;
-using System.IO;
-using System.Linq;
 using System.Collections.Generic;
 
 public class WorldGen : MonoBehaviour{
     [Header("World Spawn Visuals")]
-    public GameObject groundPrefab;  //prefab references for world spawn
-    public GameObject waterPrefab;
-    public Transform parentContainer; //reference for where world tiles are instantiated into
+    public bool mergeTilesAfterSpawn = true;
+    private readonly List<GameObject> spawnedTiles = new List<GameObject>();
+    public GameObject groundPrefab;     // prefab references for ground pixels ('G')
+    public GameObject waterPrefab;      // prefab references for water pixels ('W')
+    public Transform parentContainer;   // parent object that all instantiated tiles are placed under
 
     [Header("Environment Root")]
-    public EnvironmentBlock rootBlock;
+    public EnvironmentBlock rootBlock;  // top to the environment tree
 
     [Header("Environment Data")]
-    public double temperature;
-    public double humidity;
-    public double precipitation;
+    public float temperature;
+    public float humidity;
+    public float precipitation;
     public Vector2 wind;
 
     private readonly (int elevation, Color32 color)[] groundPalette =
@@ -42,8 +42,8 @@ public class WorldGen : MonoBehaviour{
         (19, new Color32(73, 53, 42, 255))
     };
 
-    private int[] pixelElevations = new int[0]; //global initializations for the arrays holding pixel data
-    private char[] pixelTerrains = new char[0];
+    private int[] pixelElevations = new int[0]; // elevation of each tile
+    private char[] pixelTerrains = new char[0]; // terrain type of each pixel
     private int worldWidth;
     public int WorldWidth => worldWidth; //This is exposing the value of worldWidth so other functions can see it but not change it
     
@@ -57,18 +57,77 @@ public class WorldGen : MonoBehaviour{
                 Vector3 spawnPos = new Vector3(j, i, elevation);
                 char terrain = pixelTerrains[i * worldWidth + j];
                 
-                if(terrain == 'G'){
-                    GameObject pixel = Instantiate(groundPrefab, spawnPos, Quaternion.identity, parentContainer);
-                    //set spawned pixels color
-                    Renderer rend = pixel.GetComponent<Renderer>();
-                    Color32 color = groundPalette[elevation].color;
-                    rend.material.color = color;
-                } else if(terrain == 'W'){
-                    Instantiate(waterPrefab, spawnPos, Quaternion.identity, parentContainer);
-                }
+                if (terrain == 'G')
+            {
+                GameObject tile = Instantiate(groundPrefab, spawnPos, Quaternion.identity, parentContainer);
+                int paletteIndex = Mathf.Clamp(elevation, 0, groundPalette.Length - 1);
+                tile.GetComponent<Renderer>().material.color = groundPalette[paletteIndex].color;
+                spawnedTiles.Add(tile);
+            }
+            else if (terrain == 'W')
+            {
+                spawnedTiles.Add(Instantiate(waterPrefab, spawnPos, Quaternion.identity, parentContainer));
+            }
             }
         }
     }
+
+[Header("Single Texture Mode")]
+public bool useSingleTexture = true;
+public Color32 waterColor = new Color32(64, 120, 200, 255);   // set this to match your water prefab
+
+private void SpawnWorldTexture()
+{
+    int width = worldWidth;
+    int height = pixelElevations.Length/worldWidth;
+
+    // one pixel in the texture = one tile
+    Texture2D texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+    texture.filterMode = FilterMode.Point;       // keep pixels sharp, no blurring
+    texture.wrapMode = TextureWrapMode.Clamp;
+
+    Color32[] pixels = new Color32[width * height];
+    for (int i = 0; i < pixels.Length; i++)
+    {
+        char terrain = pixelTerrains[i];
+        if (terrain == 'G')
+        {
+            int paletteIndex = Mathf.Clamp(pixelElevations[i], 0, groundPalette.Length - 1);
+            pixels[i] = groundPalette[paletteIndex].color;
+        }
+        else if (terrain == 'W')
+        {
+            pixels[i] = waterColor;
+        }
+        else
+        {
+            pixels[i] = new Color32(0, 0, 0, 0);     // unknown terrain stays transparent
+        }
+    }
+    texture.SetPixels32(pixels);
+    texture.Apply();
+
+    // 1 pixel per unit, so the map keeps the same size as the old tiles
+    Sprite sprite = Sprite.Create(texture, new Rect(0, 0, width, height), Vector2.zero, 1f, 0, SpriteMeshType.FullRect);
+
+    GameObject map = new GameObject("World Map");
+    map.transform.SetParent(parentContainer);
+    map.transform.position = new Vector3(-0.5f, -0.5f, 0f);   // old tiles were centered on whole numbers
+    SpriteRenderer renderer = map.AddComponent<SpriteRenderer>();
+    renderer.sprite = sprite;
+    renderer.sortingOrder = -10;                              // draw behind the animals
+}
+
+private void MergeTilesIntoTexture()
+{
+    SpawnWorldTexture();                       // draw the whole map into one sprite
+
+    foreach (GameObject tile in spawnedTiles)  // then remove the individual tiles
+    {
+        Destroy(tile);
+    }
+    spawnedTiles.Clear();
+}
 
     private void CreateEnvironment(){
         rootBlock = new EnvironmentBlock(); //create the root of the environment
@@ -91,8 +150,8 @@ public class WorldGen : MonoBehaviour{
     }
 
     private void SubdivideRegion(EnvironmentBlock parent, int divisions){
-        double childWidth = parent.width / divisions;
-        double childHeight = parent.height / divisions;
+        float childWidth = parent.width / divisions;
+        float childHeight = parent.height / divisions;
 
         for (int y = 0; y < divisions; y++)
         {
@@ -120,6 +179,7 @@ public class WorldGen : MonoBehaviour{
         worldWidth = WorldData.worldWidth;
         
         SpawnWorld();
+        if (mergeTilesAfterSpawn) MergeTilesIntoTexture();
         CreateEnvironment();
     }   
 }
