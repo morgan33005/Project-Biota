@@ -66,8 +66,8 @@ public class Animal : MonoBehaviour
         if(decisionTimer <= 0 || currentPosition == targetPosition)
         {
             targetPosition = currentPosition + UnityEngine.Random.insideUnitCircle * animalSpecies.perceptionRadius;
-            targetPosition.x = Mathf.Clamp(targetPosition.x, 0, 19);
-            targetPosition.y = Mathf.Clamp(targetPosition.y, -19, 0);
+            targetPosition.x = Mathf.Clamp(targetPosition.x, 0, WorldData.worldWidth); //Prevent the animal from moving outside of the map
+            targetPosition.y = Mathf.Clamp(targetPosition.y, 0, (WorldData.pixelElevations.Length)/WorldData.worldWidth);
             decisionTimer = Time.timeScale;
         }
         Move(targetPosition);
