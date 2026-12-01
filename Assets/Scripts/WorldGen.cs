@@ -3,11 +3,20 @@ using System.IO;
 using System.Linq;
 using System.Collections.Generic;
 
-public class WorldGen : MonoBehaviour
-{
-    public GameObject   groundPrefab,  //prefab references for world spawn
-                        waterPrefab;
+public class WorldGen : MonoBehaviour{
+    [Header("World Spawn Visuals")]
+    public GameObject groundPrefab;  //prefab references for world spawn
+    public GameObject waterPrefab;
     public Transform parentContainer; //reference for where world tiles are instantiated into
+
+    [Header("Environment Root")]
+    public EnvironmentBlock rootBlock;
+
+    [Header("Environment Data")]
+    public double temperature;
+    public double humidity;
+    public double precipitation;
+    public Vector2 wind;
 
     private readonly (int elevation, Color32 color)[] groundPalette =
     {
@@ -38,15 +47,6 @@ public class WorldGen : MonoBehaviour
     private int worldWidth;
     public int WorldWidth => worldWidth; //This is exposing the value of worldWidth so other functions can see it but not change it
     
-    void Start()
-    {
-        pixelElevations = WorldData.pixelElevations;
-        pixelTerrains = WorldData.pixelTerrains;
-        worldWidth = WorldData.worldWidth;
-        
-        SpawnWorld();
-    } 
-
     public void SpawnWorld(){
         int worldHeight = pixelElevations.Length/worldWidth;
         Debug.Log($"world width: {worldWidth}");
@@ -69,4 +69,57 @@ public class WorldGen : MonoBehaviour
             }
         }
     }
+
+    private void CreateEnvironment(){
+        rootBlock = new EnvironmentBlock(); //create the root of the environment
+        rootBlock.layer = 0;
+        rootBlock.width = worldWidth;
+        rootBlock.height = pixelElevations.Length/worldWidth;
+        rootBlock.x = 0;
+        rootBlock.y = 0;
+        rootBlock.worldVariables = new WorldVariables();
+
+        rootBlock.worldVariables.temperature = temperature;
+        rootBlock.worldVariables.humidity = humidity;
+        rootBlock.worldVariables.precipitation = precipitation;
+        rootBlock.worldVariables.wind = wind;
+        
+        SubdivideRegion(rootBlock, 5); //split the world into its regions
+        foreach (var child in rootBlock.children){ //split the regions further
+            SubdivideRegion(child, 5);
+        }
+    }
+
+    private void SubdivideRegion(EnvironmentBlock parent, int divisions){
+        double childWidth = parent.width / divisions;
+        double childHeight = parent.height / divisions;
+
+        for (int y = 0; y < divisions; y++)
+        {
+            for (int x = 0; x < divisions; x++)
+            {
+                EnvironmentBlock child = new EnvironmentBlock();
+
+                child.layer = parent.layer + 1;
+
+                child.x = parent.x + (x * childWidth);
+                child.y = parent.y + (y * childHeight);
+
+                child.width = childWidth;
+                child.height = childHeight;
+
+                parent.children.Add(child);
+            }
+        }
+    }
+    
+    void Start()
+    {
+        pixelElevations = WorldData.pixelElevations;
+        pixelTerrains = WorldData.pixelTerrains;
+        worldWidth = WorldData.worldWidth;
+        
+        SpawnWorld();
+        CreateEnvironment();
+    }   
 }
