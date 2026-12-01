@@ -6,7 +6,7 @@ using UnityEngine;
 public class EnvironmentBlock{
     public int layer;
 
-     // Position and dimensions
+    // Position and dimensions
     public double x;
     public double y;
     public double width;

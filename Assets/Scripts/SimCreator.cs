@@ -7,10 +7,11 @@ using TMPro;
 
 public static class WorldData{
         public static string simName = "Default";
+        //Map data
         public static int[] pixelElevations = new int[0];
         public static char[] pixelTerrains = new char[0];
         public static int worldWidth = 0;
-
+      
         public static void Reset(){
             simName = "Default";
             pixelElevations = new int[0];
